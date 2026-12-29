@@ -129,7 +129,7 @@
 
     /* Hero diagram */
     .system-card {
-      position: relative; min-height: 470px; background: var(--blue);
+      position: relative; min-height: 0; background: var(--blue);
       border: 2px solid var(--ink); box-shadow: var(--shadow);
       padding: 18px; transform: rotate(.8deg);
     }
@@ -138,38 +138,46 @@
       position: absolute; left: 18px; top: -28px;
       font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
     }
-    .system-head { display: flex; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 10px; font-family: var(--mono); font-size: 11px; }
-    .system-head { align-items: center; }
+    .system-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; font-family: var(--mono); font-size: 11px; }
     .trace-button { border: 1px solid var(--ink); background: var(--paper-2); color: var(--ink); padding: 5px 8px; font: 10px var(--mono); cursor: pointer; }
     .system-head .live { color: var(--ink); display: flex; align-items: center; gap: 7px; }
     .system-head .live i { width: 8px; height: 8px; background: var(--green); border: 1px solid var(--ink); border-radius: 50%; }
-    .diagram { position: relative; height: 390px; }
+    .diagram {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1.08fr) 24px minmax(0, 1fr);
+      grid-template-areas:
+        "voice flow-a run flow-b api"
+        ". . flow-down . ."
+        ". . eval . observe";
+      align-items: stretch;
+      gap: 14px 0;
+      padding: 24px 0 14px;
+    }
     .node {
-      position: absolute; width: 132px; min-height: 74px; padding: 12px;
+      position: relative; width: auto; min-width: 0; min-height: 90px; padding: 12px 10px;
       background: var(--paper-2); border: 2px solid var(--ink);
       font-family: var(--mono); font-size: 11px; line-height: 1.35;
       box-shadow: 4px 4px 0 rgba(23,27,28,.15);
+      overflow-wrap: anywhere;
     }
     .node b { display: block; margin-bottom: 5px; font-family: var(--sans); font-size: 13px; }
     .node.pulse { animation: nodePulse .55s ease; }
     @keyframes nodePulse { 50% { transform: translateY(-7px) rotate(0); box-shadow: 8px 8px 0 rgba(23,27,28,.26); } }
-    .node.voice { left: 0; top: 92px; transform: rotate(-2deg); }
-    .node.run { left: 168px; top: 26px; background: var(--yellow); }
-    .node.api { right: 0; top: 92px; transform: rotate(2deg); }
-    .node.eval { left: 168px; bottom: 18px; background: var(--white); }
-    .node.redacted { right: 0; bottom: 18px; background: var(--red); color: white; }
-    .wire { position: absolute; border: 2px dashed var(--ink); z-index: 0; animation: wireFlow 1.4s ease-in-out infinite alternate; }
-    .wire-a { width: 42px; height: 2px; left: 132px; top: 116px; border-width: 2px 0 0; transform: rotate(-24deg); }
-    .wire-b { width: 42px; height: 2px; left: 300px; top: 116px; border-width: 2px 0 0; transform: rotate(24deg); }
-    .wire-c { width: 2px; height: 46px; left: 234px; top: 100px; border-width: 0 0 0 2px; }
-    .wire-d { width: 2px; height: 65px; left: 234px; bottom: 92px; border-width: 0 0 0 2px; }
-    .metric {
-      position: absolute; right: 16px; top: 152px; width: 116px;
-      border: 2px solid var(--ink); background: var(--paper-2);
-      padding: 8px; font-family: var(--mono); font-size: 10px;
-      transform: rotate(-4deg); z-index: 3;
+    .node.voice { grid-area: voice; transform: rotate(-1deg); }
+    .node.run { grid-area: run; background: var(--yellow); }
+    .node.api { grid-area: api; transform: rotate(1deg); }
+    .node.eval { grid-area: eval; background: var(--white); }
+    .node.redacted { grid-area: observe; background: var(--red); color: white; }
+    .flow-arrow { display: grid; place-items: center; color: var(--red); font: 700 22px var(--mono); }
+    .flow-a { grid-area: flow-a; }
+    .flow-b { grid-area: flow-b; }
+    .flow-down { grid-area: flow-down; color: var(--ink); }
+    .system-stat {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border: 1px solid var(--ink); background: var(--paper-2); padding: 9px 12px;
+      font: 10px var(--mono);
     }
-    .metric b { display: block; font-size: 25px; letter-spacing: -.08em; line-height: 1; }
+    .system-stat strong { color: var(--red); font: 700 19px var(--sans); letter-spacing: -.04em; }
 
     /* Sections */
     section { border-top: 2px solid var(--ink); }
@@ -331,17 +339,22 @@
       .hero h1 { font-size: 2.95rem; }
       .lede { font-size: 16px; }
       .proof-row { flex-wrap: wrap; gap: 10px 16px; }
-      .system-card { min-height: 430px; }
-      .diagram { height: 350px; }
-      .node { width: 112px; }
-      .node.run { left: 118px; }
-      .node.eval { left: 118px; }
-      .node.api { right: 0; }
-      .wire-a { left: 112px; }
-      .wire-b { left: 230px; }
-      .wire-c { left: 174px; }
-      .wire-d { left: 174px; }
-      .metric { display: none; }
+      .diagram {
+        grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+        grid-template-areas:
+          "voice voice voice"
+          ". flow-a ."
+          "run run run"
+          ". flow-b ."
+          "api api api"
+          ". flow-down ."
+          "eval . observe";
+        gap: 8px 0;
+        padding-top: 16px;
+      }
+      .flow-a, .flow-b { transform: rotate(90deg); }
+      .system-stat { padding: 8px 10px; font-size: 9px; }
+      .system-stat strong { font-size: 17px; }
       .section { padding: 68px 0; }
       .metrics { grid-template-columns: 1fr 1fr; }
       .metric-card { min-height: 150px; padding: 18px 14px; }
@@ -397,18 +410,19 @@
           </div>
         </div>
 
-        <div class="system-card" aria-label="Illustration of a production AI agent system">
+        <div class="system-card" aria-label="Interactive simulation of a voice agent architecture">
           <div class="system-head"><span>AGENT-01</span><span class="live"><i></i> DEMO MODE</span><span id="traceStatus" aria-live="polite"></span><button class="trace-button" id="traceRun" type="button">RUN TRACE ↗</button></div>
           <div class="diagram">
-            <span class="wire wire-a"></span><span class="wire wire-b"></span>
-            <span class="wire wire-c"></span><span class="wire wire-d"></span>
             <div class="node voice"><b>Voice agent</b>CX Agent Studio</div>
+            <span class="flow-arrow flow-a" aria-hidden="true">→</span>
             <div class="node run"><b>Middleware</b>Python · Cloud Run</div>
+            <span class="flow-arrow flow-b" aria-hidden="true">→</span>
             <div class="node api"><b>Enterprise API</b>Auth · Patient · Rx</div>
-            <div class="node eval"><b>Evaluation</b>60 synthetic + gold · pytest</div>
+            <span class="flow-arrow flow-down" aria-hidden="true">↓</span>
+            <div class="node eval"><b>Evaluation</b>240 trials · 80 cases</div>
             <div class="node redacted"><b>Observability</b>DLP · Pub/Sub · CX Insights</div>
-            <div class="metric"><b>400K+</b>calls per day</div>
           </div>
+          <div class="system-stat"><span>Production voice system / daily volume</span><strong>400K+ calls</strong></div>
         </div>
       </div>
     </section>
@@ -421,7 +435,7 @@
         </div>
         <div class="metrics reveal">
           <div class="metric-card" data-no="01"><b>400<span>K+</span></b><p>customer calls handled daily across store and pharmacy support.</p></div>
-          <div class="metric-card" data-no="02"><b>100<span>%</span></b><p>RFQ line-match on one hand-labelled gold case; synthetic results are reported separately.</p></div>
+          <div class="metric-card" data-no="02"><b>100<span>%</span></b><p>RFQ line-match across 20 authored gold cases; synthetic line-match was 99.94%.</p></div>
           <div class="metric-card" data-no="03"><b>30<span>+</span></b><p>hours of manual work saved every week at Soul Jams.</p></div>
           <div class="metric-card" data-no="04"><b>900<span>+</span></b><p>active members while chairing IEEE at BMSCE.</p></div>
         </div>
@@ -498,7 +512,7 @@
             <ul>
               <li>LangGraph workflow extracts and matches supplier quote lines against Bills of Materials.</li>
               <li>Deterministic rules flag MOQ violations, lead-time overruns, substitutes, missing lines, and price issues.</li>
-              <li>Built a reproducible 60-case synthetic evaluation suite plus a separate hand-labelled gold case; line-match accuracy was 100% on both recorded sets.</li>
+              <li>Evaluated 20 hand-authored gold scenarios and 60 seeded synthetic cases over three trials each: 240 trial records total.</li>
               <li>Streamlit interface supports replayable demos and human approve/reject review.</li>
             </ul>
             <div class="chips"><span class="chip">LangGraph</span><span class="chip">Python</span><span class="chip">Streamlit</span><span class="chip">Ollama</span><span class="chip">Pydantic</span></div>
@@ -517,7 +531,7 @@
               </div>
               <button class="run-btn" id="rfqRun" type="button">▶ Run the walkthrough</button><span class="run-status" id="rfqStatus" aria-live="polite"></span>
             </div>
-            <p class="playground-label" style="margin-top:12px">Eval note: gold is 1 hand-labelled case. On 60 synthetic cases: 100% line-match, 52.6% flag precision, 54.3% flag recall.</p>
+            <p class="playground-label" style="margin-top:12px">Latest evaluation: line-match was 100% on gold and 99.94% on synthetic trials. Flag precision/recall: 50.0%/93.3% gold; 47.1%/54.3% synthetic. Gold cases are authored representative scenarios, not independently collected supplier documents. Estimated cost: $0.00117 per 100 quotes.</p>
             <div class="project-links"><a href="https://rfq-agent-8hcdpxs9odqvudtn3bjfdh.streamlit.app/try_it" target="_blank" rel="noreferrer">Open live Try It ↗</a></div>
           </article>
 
@@ -749,7 +763,7 @@
 
       var skillStages = {
         agents: ["Agent engineering", "LangGraph · LangChain · Google CX Agent Studio · CXAS SCRAPI · Gemini · OpenAI · RAG · tool calling<p class=\"skill-proof\">Used for production voice agents and an RFQ workflow with structured extraction, matching, and human review.</p>"],
-        evaluation: ["Evaluation + testing", "Pytest · audio/text simulation · golden datasets · function-call grading · reproducible synthetic cases<p class=\"skill-proof\">Built a 60-case RFQ evaluation set and simulation tests for agent and tool behavior. RFQ line-match results were perfect on recorded sets; synthetic flag precision/recall remain active improvement areas.</p>"],
+        evaluation: ["Evaluation + testing", "Pytest · audio/text simulation · golden datasets · function-call grading · reproducible synthetic cases<p class=\"skill-proof\">Ran 240 RFQ trials across 20 authored gold scenarios and 60 seeded synthetic cases: 100% gold and 99.94% synthetic line-match. Flag precision/recall are tracked separately and remain improvement areas.</p>"],
         cloud: ["Cloud + reliability", "Google Cloud Run · BigQuery · Pub/Sub · Cloud DLP · Cloud Logging · Docker · GitHub Actions<p class=\"skill-proof\">Connected agents to enterprise APIs, added PHI-aware redaction and analytics, and shipped containerized CI/CD deployments.</p>"],
         product: ["Product systems", "React Native · Expo · TypeScript · Zustand · Supabase · Vercel · SQL<p class=\"skill-proof\">Built Smart Kirana flows for account-scoped inventory, sales, audio, shelf photos, shop-aware chat, and local/cloud sync.</p>"]
       };
